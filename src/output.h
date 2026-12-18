@@ -9,7 +9,17 @@
 
 #include "capture/capture.h"
 
+/* Save as JPEG if the path ends in .jpg/.jpeg, otherwise as PNG. */
 bool output_save(SDL_Surface *surface, const char *path);
+
+/* screenshot_YYYY-MM-DD_HH-MM-SS.png */
+void output_default_filename(char *buf, size_t size);
+
+/* The default file name in the Pictures folder. Free with SDL_free. */
+char *output_default_path(void);
+
+/* path plus .png (or .jpg) if it has neither. Free with SDL_free. */
+char *output_with_extension(const char *path, bool prefer_jpeg);
 
 /* Ask the user where to save. Returns a path to free with SDL_free, or NULL. */
 char *output_ask_save_path(SDL_Window *parent);
