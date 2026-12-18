@@ -119,15 +119,18 @@ char *output_ask_save_path(SDL_Window *parent)
     return path;
 }
 
-/* The clipboard tool for the session: wl-copy (wl-clipboard) or xclip. */
+/* The clipboard tool for the session: wl-copy (wl-clipboard) or xclip.
+ * Its output goes to /dev/null: the tool keeps running in the background to
+ * serve the clipboard and would otherwise hold open the pipe of a caller such
+ * as `sshot -c | ...`. */
 static const char *clipboard_command(SessionType session, const char **program)
 {
     if (session == SESSION_WAYLAND) {
         *program = "wl-copy";
-        return "wl-copy --type image/png";
+        return "wl-copy --type image/png >/dev/null 2>&1";
     }
     *program = "xclip";
-    return "xclip -selection clipboard -t image/png -i";
+    return "xclip -selection clipboard -t image/png -i >/dev/null 2>&1";
 }
 
 static bool in_path(const char *program)

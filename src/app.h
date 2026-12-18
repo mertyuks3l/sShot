@@ -10,6 +10,7 @@
 #include "buttons.h"
 #include "capture/capture.h"
 #include "image.h"
+#include "options.h"
 #include "selection.h"
 
 /* Exit status of the program */
@@ -28,6 +29,7 @@ typedef struct {
     bool running;
 
     SessionType session;
+    const char *output_path; /* -o: save here without asking */
     Image image;
     Selection selection;
     Button buttons[BUTTON_COUNT];
@@ -37,7 +39,8 @@ typedef struct {
     size_t clipboard_png_size;
 } App;
 
-int app_init(App *app);
+/* Takes the screenshot and opens the editor window. */
+int app_init(App *app, const Options *opts);
 int app_run(App *app);
 void app_quit(App *app);
 /* After app_quit: finish a pending clipboard copy. */

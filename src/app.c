@@ -53,9 +53,10 @@ static void place_fullscreen_button(App *app)
     b->rect.y = FULLSCREEN_BUTTON_MARGIN;
 }
 
-int app_init(App *app)
+int app_init(App *app, const Options *opts)
 {
     app->session = capture_detect_session();
+    app->output_path = opts->output;
 
     SDL_Surface *shot = capture_screen(app->session);
     if (shot == NULL) {
@@ -192,7 +193,8 @@ void app_crop(App *app)
 
 void app_save(App *app)
 {
-    char *path = output_ask_save_path(app->window);
+    char *path = app->output_path ? output_with_extension(app->output_path, false)
+                                  : output_ask_save_path(app->window);
     if (path == NULL) {
         fprintf(stderr, "Save cancelled by user.\n");
         return;
