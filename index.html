@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sshot - minimalist screenshot tool for Linux</title>
+<meta name="claude:search" content="A project website for a minimalist Linux screenshot tool, written as a Unix man page. Monospace text on a dark night background with lavender headings, a looping demo video, keybindings, install and build steps, and a pager status bar at the bottom.">
+<meta name="description" content="sShot is a minimalist screenshot tool for Linux written in C with SDL3. Works on Wayland and X11. Select an area, save it as PNG or copy it to the clipboard.">
+<meta property="og:title" content="sshot - minimalist screenshot tool for Linux">
+<meta property="og:description" content="Written in C with SDL3. Works on Wayland and X11. Select an area, save it as PNG or copy it to the clipboard.">
+<meta property="og:image" content="https://sshot.mert-yuksel.com/poster.jpg">
+<meta property="og:url" content="https://sshot.mert-yuksel.com/">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--ink:#d9ddee;--dim:#8d96b8;--lav:#a9b6ff;--pink:#f2a7d8;--line:#232c4a;--box:#10162b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Fira Code",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:clip}
+a{color:var(--lav);text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--pink);color:#111;padding:6px 10px}
+main{max-width:88ch;margin:0 auto;padding:28px max(16px,4vw) 96px}
+.top,.bot{display:flex;justify-content:space-between;gap:12px;color:var(--dim)}
+.top span:nth-child(2),.bot span:nth-child(2){text-align:center}
+h1{font:inherit;margin:0}
+h2{font:inherit;font-weight:600;color:var(--lav);margin:34px 0 4px}
+h3{font:inherit;font-weight:600;color:#fff;margin:18px 0 4px}
+.i{padding-left:7ch}
+p{margin:0 0 14px}
+b,.c{color:#fff;font-weight:600}
+.n{color:var(--pink);font-weight:600}
+ul{margin:0 0 14px;padding-left:2ch}
+li{margin:0 0 4px}
+li::marker{content:"- ";color:var(--dim)}
+.k{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 2ch;margin:8px 0 12px}
+.k span:nth-child(odd){color:#fff}
+.dim{color:var(--dim)}
+pre{margin:6px 0 14px;padding:10px 14px;background:var(--box);border-left:2px solid var(--line);overflow-x:auto;font:inherit;font-size:15px}
+pre .p{color:var(--dim);user-select:none}
+code{font:inherit}
+figure{margin:10px 0 14px}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;border:1px solid var(--line);background:#1e1e1e}
+figcaption{color:var(--dim);font-size:14px;margin-top:6px}
+.dl{display:inline-block;margin:4px 0 14px;padding:6px 12px;border:1px solid var(--lav);text-decoration:none;color:#fff}
+.dl:hover{background:var(--lav);color:var(--bg)}
+.logo{float:right;width:72px;height:72px;margin:0 0 8px 16px}
+.bot{margin-top:48px}
+.pager{position:fixed;left:0;right:0;bottom:0;background:#d9ddee;color:#0b1020;padding:4px max(16px,4vw);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pager .h{display:inline}
+@media(max-width:560px){body{font-size:15px}pre{font-size:13px}.i{padding-left:2ch}.top span:nth-child(2),.bot span:nth-child(2){display:none}.pager .h{display:none}.logo{width:56px;height:56px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#name">Skip to content</a>
+<main>
+<div class="top" aria-hidden="true"><span>SSHOT(1)</span><span>User Commands</span><span>SSHOT(1)</span></div>
+
+<h2 id="name">NAME</h2>
+<div class="i">
+<img class="logo" src="icon.png" alt="sShot icon" width="72" height="72">
+<h1><span class="n">sshot</span> - minimalist screenshot tool for Linux</h1>
+</div>
+
+<h2>SYNOPSIS</h2>
+<div class="i"><p><span class="c">sshot</span></p>
+<nav class="dim" aria-label="Sections">[<a href="#description">description</a>] [<a href="#preview">preview</a>] [<a href="#keybindings">keys</a>] [<a href="#install">install</a>] [<a href="#build">build</a>] [<a href="#notes">notes</a>]</nav>
+</div>
+
+<h2 id="description">DESCRIPTION</h2>
+<div class="i">
+<p>sShot is a minimalist screenshot tool written in C using the SDL3 library. It works on both Wayland and X11. It lets you take screenshots of the entire screen or a selected area, save them in PNG format, and copy them to the clipboard. It's designed to be simple, minimal and easy to use.</p>
+<ul>
+<li>Take screenshots of the entire screen or a selected area</li>
+<li>Save screenshots in PNG format</li>
+<li>Save screenshots to a directory you choose</li>
+<li>Copy screenshots to the clipboard</li>
+<li>Zoom in and out, and undo a crop</li>
+</ul>
+<a class="dl" href="https://github.com/mertyuks3l/sShot/releases/download/v1.1.0/sShot-x86_64_v1.1.0.AppImage">Download v1.1.0 AppImage</a>
+<span class="dim">&nbsp;5 MB, x86_64 · <a href="https://github.com/mertyuks3l/sShot/releases">all releases</a></span>
+</div>
+
+<h2 id="preview">PREVIEW</h2>
+<div class="i">
+<figure>
+<video src="preview.mp4" poster="poster.jpg" autoplay muted loop playsinline preload="metadata" width="800" height="450" aria-label="sShot selecting an area of the screen, with save and copy buttons under the selection"></video>
+<figcaption>Drag to select, then save or copy with the buttons under the selection.</figcaption>
+</figure>
+</div>
+
+<h2 id="keybindings">KEYBINDINGS</h2>
+<div class="i k">
+<span>Left click</span><span>start selecting an area to crop</span>
+<span>Right click</span><span>crop the selected area</span>
+<span>Ctrl+S</span><span>save screenshot</span>
+<span>Ctrl+C</span><span>copy screenshot to clipboard</span>
+<span>Ctrl+Z</span><span>undo last action</span>
+<span>Mouse wheel</span><span>zoom in and out</span>
+<span>Esc, Q</span><span>exit</span>
+</div>
+
+<h2 id="install">INSTALLATION</h2>
+<div class="i">
+<p>Download the AppImage from the <a href="https://github.com/mertyuks3l/sShot/releases">releases page</a>, make it executable and run it:</p>
+<pre><code><span class="p">$ </span>chmod +x sShot-x86_64_v1.1.0.AppImage
+<span class="p">$ </span>./sShot-x86_64_v1.1.0.AppImage</code></pre>
+<p>Copying to the clipboard uses <b>wl-copy</b> on Wayland and <b>xclip</b> on X11, so install the one for your session:</p>
+<pre><code><span class="p"># </span>Debian/Ubuntu
+<span class="p">$ </span>sudo apt-get install wl-clipboard xclip
+<span class="p"># </span>Arch Linux
+<span class="p">$ </span>sudo pacman -S wl-clipboard xclip</code></pre>
+</div>
+
+<h2 id="build">BUILDING FROM SOURCE</h2>
+<div class="i">
+<h3>1. Install the dependencies</h3>
+<pre><code><span class="p"># </span>Debian/Ubuntu
+<span class="p">$ </span>sudo apt-get install libsdl3-dev libsdl3-image-dev libnotify-dev wl-clipboard xclip
+<span class="p"># </span>Arch Linux
+<span class="p">$ </span>sudo pacman -S sdl3 sdl3_image libnotify wl-clipboard xclip</code></pre>
+<p class="dim">On Debian/Ubuntu you may need the experimental repository for SDL3, or build SDL3 from source with the <a href="https://github.com/libsdl-org/SDL/blob/main/INSTALL.md">SDL3 installation guide</a>.</p>
+<h3>2. Clone, build and install</h3>
+<pre><code><span class="p">$ </span>git clone https://github.com/mertyuks3l/sShot.git
+<span class="p">$ </span>cd sShot
+<span class="p">$ </span>make build
+<span class="p">$ </span>sudo make install</code></pre>
+<p>Then run <b>sshot</b> from a terminal or your application menu.</p>
+<h3>Uninstall</h3>
+<pre><code><span class="p">$ </span>cd sShot
+<span class="p">$ </span>sudo make uninstall</code></pre>
+</div>
+
+<h2 id="notes">NOTES</h2>
+<div class="i">
+<p>On multi-monitor setups, sShot captures the entire virtual screen on X11. On Wayland it captures the monitor where it's launched, because the Wayland protocol doesn't let apps capture other monitors for security reasons.</p>
+</div>
+
+<h2 id="bugs">BUGS</h2>
+<div class="i"><p>Found one, or have an idea? Open an <a href="https://github.com/mertyuks3l/sShot/issues">issue</a> or send a pull request. Contributions are welcome.</p></div>
+
+<h2 id="license">LICENSE</h2>
+<div class="i"><p>GNU General Public License v3. See <a href="https://github.com/mertyuks3l/sShot/blob/main/LICENSE">LICENSE</a>.</p></div>
+
+<h2 id="author">AUTHOR</h2>
+<div class="i"><p>Written by Mert Yüksel.</p></div>
+
+<h2 id="see-also">SEE ALSO</h2>
+<div class="i"><p><a href="https://mert-yuksel.com/">mert(1)</a>, <a href="https://github.com/mertyuks3l/sShot">source on GitHub</a></p></div>
+
+<div class="bot" aria-hidden="true"><span>sshot 1.1.0</span><span>May 2026</span><span>SSHOT(1)</span></div>
+</main>
+<div class="pager" aria-hidden="true">Manual page sshot(1) <span id="sec">NAME</span><span class="h"> (press j/k to scroll, g/G for top/bottom)</span></div>
+
+<script>
+{
+const sec=document.getElementById("sec");
+const hs=[...document.querySelectorAll("h2")];
+const upd=()=>{let cur=hs[0];for(const h of hs)if(h.getBoundingClientRect().top<innerHeight*.4)cur=h;sec.textContent=cur.textContent};
+addEventListener("scroll",upd,{passive:true});upd();
+addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+ const m={j:48,k:-48}[e.key];
+ if(m)scrollBy(0,m);else if(e.key==="g")scrollTo(0,0);else if(e.key==="G")scrollTo(0,document.body.scrollHeight);
+});
+}
+</script>
+</body>
+</html>
