@@ -21,6 +21,19 @@ static void place_action_buttons(App *app)
         copy->y = sel.y + sel.h + BUTTON_GAP;
         save->x = copy->x - save->w - BUTTON_GAP;
         save->y = copy->y;
+
+        /* Keep them on screen when the selection touches an edge */
+        const float max_y = app->height - copy->h - BUTTON_GAP;
+        if (copy->y > max_y)
+            copy->y = save->y = SDL_max(sel.y + sel.h - copy->h - BUTTON_GAP, 0.0f);
+        if (save->x < 0) {
+            save->x = 0;
+            copy->x = save->w + BUTTON_GAP;
+        }
+        if (copy->x + copy->w > app->width) {
+            copy->x = app->width - copy->w;
+            save->x = copy->x - save->w - BUTTON_GAP;
+        }
     } else {
         copy->x = app->width - copy->w;
         copy->y = app->height - copy->h - BUTTON_GAP;

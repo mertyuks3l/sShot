@@ -61,6 +61,7 @@ int app_init(App *app)
     }
 
     if (!create_window(app)) {
+        SDL_DestroySurface(shot);
         notification_send("sShot Error", "Failed to initialize window.");
         return APP_ERROR_INIT;
     }
@@ -74,13 +75,11 @@ int app_init(App *app)
         notification_send("sShot Error", "Failed to take screenshot. Please try again.");
         return APP_ERROR_INIT;
     }
-    app->image.rect.w = (float)shot->w;
-    app->image.rect.h = (float)shot->h;
+    /* With display scaling the capture can be larger than the window */
+    image_fit(&app->image, app->width, app->height);
 
     create_buttons(app);
     place_fullscreen_button(app);
-
-    notification_init();
 
     app->running = true;
     return APP_SUCCESS;
@@ -98,18 +97,21 @@ int app_run(App *app)
     return APP_SUCCESS;
 }
 
+/* Safe to call after a failed app_init. */
 void app_quit(App *app)
 {
-    notification_quit();
-
     for (int i = 0; i < BUTTON_COUNT; i++)
         button_destroy(&app->buttons[i]);
 
     image_destroy(&app->image);
     undo_clear();
 
-    SDL_DestroyRenderer(app->renderer);
-    SDL_DestroyWindow(app->window);
+    if (app->renderer)
+        SDL_DestroyRenderer(app->renderer);
+    if (app->window)
+        SDL_DestroyWindow(app->window);
+    app->renderer = NULL;
+    app->window = NULL;
     SDL_Quit();
 }
 
@@ -132,39 +134,52 @@ void app_undo(App *app)
     app->selection.rect = app->image.rect;
 }
 
-/* Cut the image down to the selection rectangle. */
+/* Zoom the image and keep the selection on the same part of it. */
+void app_zoom(App *app, float direction)
+{
+    const SDL_FRect old = app->image.rect;
+    image_zoom(&app->image, direction, app->width, app->height);
+
+    SDL_FRect *sel = &app->selection.rect;
+    if (selection_is_empty(&app->selection) || old.w <= 0 || old.h <= 0)
+        return;
+
+    const SDL_FRect now = app->image.rect;
+    const float fx = now.w / old.w, fy = now.h / old.h;
+    sel->x = now.x + (sel->x - old.x) * fx;
+    sel->y = now.y + (sel->y - old.y) * fy;
+    sel->w *= fx;
+    sel->h *= fy;
+}
+
+/* Cut the image down to the part of it inside the selection rectangle. */
 void app_crop(App *app)
 {
     Image *img = &app->image;
-    const SDL_FRect sel = app->selection.rect;
 
-    if (SDL_memcmp(&sel, &img->rect, sizeof(sel)) == 0)
+    if (selection_is_empty(&app->selection))
         return;
-    if (sel.w <= 0 || sel.h <= 0)
-        return;
+
+    SDL_Rect crop;
+    if (!image_rect_to_surface(img, &app->selection.rect, &crop))
+        return; /* the selection is outside the image */
+    if (crop.w == img->surface->w && crop.h == img->surface->h)
+        return; /* nothing to cut */
 
     float scale_x, scale_y;
     image_scale(img, &scale_x, &scale_y);
 
-    /* The selection is in window coordinates; map it into surface pixels */
-    SDL_Rect crop = {
-        .x = (int)((sel.x - img->rect.x) * scale_x),
-        .y = (int)((sel.y - img->rect.y) * scale_y),
-        .w = (int)(sel.w * scale_x),
-        .h = (int)(sel.h * scale_y),
-    };
-
-    if (crop.x < 0) crop.x = 0;
-    if (crop.y < 0) crop.y = 0;
-    if (crop.x + crop.w > img->surface->w) crop.w = img->surface->w - crop.x;
-    if (crop.y + crop.h > img->surface->h) crop.h = img->surface->h - crop.y;
-
-    SDL_Surface *cropped = SDL_CreateSurface(crop.w, crop.h, img->surface->format);
-    SDL_BlitSurface(img->surface, &crop, cropped, NULL);
+    SDL_Surface *cropped = surface_copy_region(img->surface, &crop);
+    if (!cropped)
+        return;
 
     undo_push(img);
-    image_set_surface(img, app->renderer, cropped);
+    if (!image_set_surface(img, app->renderer, cropped)) {
+        SDL_DestroySurface(cropped);
+        return;
+    }
 
+    /* Keep the same zoom level */
     img->rect.w = (float)cropped->w / scale_x;
     img->rect.h = (float)cropped->h / scale_y;
     image_center(img, app->width, app->height);
@@ -174,7 +189,7 @@ void app_crop(App *app)
 
 void app_save(App *app)
 {
-    const char *path = output_ask_save_path();
+    char *path = output_ask_save_path(app->window);
     if (path == NULL) {
         fprintf(stderr, "Save cancelled by user.\n");
         return;
@@ -184,11 +199,13 @@ void app_save(App *app)
 
     if (!output_save(app->image.surface, path)) {
         notification_send("sShot Error", "Failed to save screenshot.");
+        SDL_free(path);
         return;
     }
 
     printf("Image saved successfully to %s\n", path);
     notification_send("sShot", "Screenshot saved successfully!");
+    SDL_free(path);
     app->running = false;
 }
 

@@ -12,7 +12,7 @@
 bool output_save(SDL_Surface *surface, const char *path);
 
 /* Ask the user where to save. Returns a path to free with SDL_free, or NULL. */
-char *output_ask_save_path(void);
+char *output_ask_save_path(SDL_Window *parent);
 
 bool output_copy_to_clipboard(SDL_Surface *surface, SessionType session);
 

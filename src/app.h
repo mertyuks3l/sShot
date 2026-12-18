@@ -39,6 +39,7 @@ void app_quit(App *app);
 
 /* Actions */
 void app_crop(App *app);
+void app_zoom(App *app, float direction);
 void app_undo(App *app);
 void app_select_all(App *app);
 void app_save(App *app);

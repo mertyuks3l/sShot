@@ -18,8 +18,8 @@ bool output_save(SDL_Surface *surface, const char *path)
 }
 
 typedef struct {
-    char *path; /* copy of the chosen path, or NULL on cancel/error */
-    bool done;
+    char *path;          /* copy of the chosen path, or NULL on cancel/error */
+    SDL_AtomicInt done;  /* the callback may run on another thread */
 } SaveDialogResult;
 
 static void save_dialog_callback(void *userdata, const char *const *filelist, int filter)
@@ -27,26 +27,29 @@ static void save_dialog_callback(void *userdata, const char *const *filelist, in
     (void)filter;
     SaveDialogResult *res = userdata;
 
+    if (!filelist)
+        fprintf(stderr, "Save dialog failed: %s\n", SDL_GetError());
     res->path = (filelist && filelist[0]) ? SDL_strdup(filelist[0]) : NULL;
-    res->done = true;
+    SDL_SetAtomicInt(&res->done, 1);
 }
 
-char *output_ask_save_path(void)
+char *output_ask_save_path(SDL_Window *parent)
 {
     char default_name[128];
     time_t now = time(NULL);
     strftime(default_name, sizeof(default_name),
              "screenshot_%Y-%m-%d_%H-%M-%S.png", localtime(&now));
 
-    SaveDialogResult res = { NULL, false };
-    SDL_ShowSaveFileDialog(save_dialog_callback, &res, NULL, NULL, 0, default_name);
+    SaveDialogResult res = { NULL, { 0 } };
+    SDL_ShowSaveFileDialog(save_dialog_callback, &res, parent, NULL, 0, default_name);
 
-    /* Keep events flowing until the dialog answers */
+    /* Keep the window responsive until the dialog answers. Wait with a
+     * timeout: the callback doesn't post an event, so a plain
+     * SDL_WaitEvent() could sleep until the mouse moved. */
     SDL_Event event;
-    while (!res.done) {
-        SDL_WaitEvent(&event);
-        SDL_PumpEvents();
-    }
+    while (!SDL_GetAtomicInt(&res.done))
+        SDL_WaitEventTimeout(&event, 50);
+
     return res.path;
 }
 

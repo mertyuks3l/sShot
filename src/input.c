@@ -86,7 +86,7 @@ void app_handle_event(App *app, const SDL_Event *event)
         break;
 
     case SDL_EVENT_MOUSE_WHEEL:
-        image_zoom(&app->image, event->wheel.y, app->width, app->height);
+        app_zoom(app, event->wheel.y);
         break;
 
     default:
