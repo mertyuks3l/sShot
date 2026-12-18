@@ -5,7 +5,7 @@
 Minimalist screenshot tool
 </div>
 
-sShot is a minimalist screenshot tool written in C using the SDL3 library. It works on both Wayland and X11. It allows users to take screenshots of their entire screen or a selected area, save them in PNG format, and copy them to the clipboard. The application is designed to be simple, minimal and easy to use. 
+sShot is a minimalist screenshot tool written in C using the SDL3 library. It works on both Wayland and X11. It allows users to take screenshots of their entire screen or a selected area, mark them up with rectangles, arrows and pixelated areas, save them as PNG or JPEG, and copy them to the clipboard. The application is designed to be simple, minimal and easy to use. 
 
 ## Preview
 ![sShot Preview](data/preview.gif)
@@ -20,9 +20,10 @@ sShot is a minimalist screenshot tool written in C using the SDL3 library. It wo
 
 ## Features
 - Take screenshots of the entire screen or a selected area
-- Save screenshots in PNG format
-- Save screenshots to a specified directory
+- Draw rectangles and arrows, and pixelate areas to hide passwords or names
+- Save screenshots as PNG or JPEG (the save dialog opens in your Pictures folder)
 - Copy screenshots to the clipboard
+- Command-line options for a delay, a fixed output file, and saving or copying without the editor
 - Simple and easy to use interface
 
 ## Installation
@@ -34,7 +35,9 @@ Pre-built binaries(including AppImage) for sShot are available on the [Releases]
    #### On Debian/Ubuntu:
 
    ```bash
-   sudo apt-get install libsdl3-dev libsdl3-image-dev libnotify-dev
+   sudo apt-get install build-essential pkg-config libsdl3-dev libsdl3-image-dev libnotify-dev libglib2.0-dev libx11-dev
+   # for copying to the clipboard: wl-clipboard on Wayland, xclip on X11
+   sudo apt-get install wl-clipboard xclip
    ```
 
 > [!NOTE]   
@@ -43,7 +46,9 @@ Pre-built binaries(including AppImage) for sShot are available on the [Releases]
    #### On Arch Linux:
 
    ```bash
-   sudo pacman -S sdl3 sdl3_image libnotify
+   sudo pacman -S base-devel sdl3 sdl3_image libnotify glib2 libx11
+   # for copying to the clipboard: wl-clipboard on Wayland, xclip on X11
+   sudo pacman -S wl-clipboard xclip
    ```
 
 2. Clone the repository:
@@ -56,15 +61,28 @@ Pre-built binaries(including AppImage) for sShot are available on the [Releases]
    ```
 4. Build the project:
    ```bash
-   make build 
+   make
    ```
+   `make run` builds and starts sShot, `make debug` builds with all warnings as errors, and `make install DESTDIR=...` installs into a staging directory for packaging.
 5. Install the binary to your system:
    ```bash
    sudo make install
    ```
 
 ## Usage
-To take a screenshot, simply run the `sshot` command in your terminal or from the application menu. You can choose to capture the entire screen or select a specific area. The captured screenshot will be saved in the specified directory and copied to the clipboard.
+To take a screenshot, run `sshot` in your terminal or start sShot from the application menu. The screenshot opens in the editor, where you can select an area, crop it, draw on it, and then save it or copy it to the clipboard.
+
+### Command-line options
+|Option|What it does|
+|-----|--------|
+|`-d`, `--delay SECONDS`|Wait before taking the screenshot|
+|`-o`, `--output FILE`|Save to FILE (`.png` or `.jpg`) instead of asking where|
+|`-s`, `--save`|Skip the editor and save the whole screen to FILE, or to `~/Pictures/screenshot_<time>.png`|
+|`-c`, `--clipboard`|Skip the editor and copy the whole screen to the clipboard|
+|`-h`, `--help`|Show the help|
+|`-V`, `--version`|Show the version|
+
+For example, `sshot -d 5` opens the editor after 5 seconds, `sshot -s -o shot.jpg` saves the whole screen as a JPEG, and `sshot -c` copies it to the clipboard. These work well bound to a keyboard shortcut in your desktop or window manager.
 
 ### On Multi-Monitor Setups
 
@@ -74,13 +92,17 @@ To take a screenshot, simply run the `sshot` command in your terminal or from th
 ### Keybindings
 |Key|Action|
 |-----|--------|
-|<kbd>Left Click</kbd>|Start selecting an area to crop|
+|<kbd>Left Click</kbd>|Start selecting an area to crop (or draw, with a drawing tool)|
 |<kbd>Right Click</kbd>|Crop the selected area|
 |<kbd>Ctrl</kbd> + <kbd>S</kbd>|Save screenshot|
 |<kbd>Ctrl</kbd> + <kbd>C</kbd>|Copy screenshot to clipboard|
 |<kbd>Ctrl</kbd> + <kbd>Z</kbd>|Undo last action|
+|<kbd>R</kbd>|Rectangle tool|
+|<kbd>A</kbd>|Arrow tool|
+|<kbd>P</kbd>|Pixelate tool, to hide part of the screenshot|
+|<kbd>V</kbd>|Back to the selection tool|
 |<kbd>Mouse Wheel</kbd> |Zoom in and out|
-|<kbd>Esc</kbd> or <kbd>Q</kbd>|Exit the application|
+|<kbd>Esc</kbd> or <kbd>Q</kbd>|Exit the application (<kbd>Esc</kbd> while drawing drops the shape)|
 
 ## Uninstallation
 To uninstall sShot, run the following command in your terminal:
