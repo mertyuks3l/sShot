@@ -31,11 +31,17 @@ typedef struct {
     Image image;
     Selection selection;
     Button buttons[BUTTON_COUNT];
+
+    /* PNG to put on the clipboard once the window has closed */
+    void *clipboard_png;
+    size_t clipboard_png_size;
 } App;
 
 int app_init(App *app);
 int app_run(App *app);
 void app_quit(App *app);
+/* After app_quit: finish a pending clipboard copy. */
+void app_finish_clipboard(App *app);
 
 /* Actions */
 void app_crop(App *app);

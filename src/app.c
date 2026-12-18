@@ -209,16 +209,41 @@ void app_save(App *app)
     app->running = false;
 }
 
+/* Copy the selection and close. The clipboard tool runs after the window
+ * has closed, see output_copy_png_to_clipboard(). */
 void app_copy(App *app)
 {
-    app_crop(app);
-
-    if (!output_copy_to_clipboard(app->image.surface, app->session)) {
-        notification_send("sShot Error", "Failed to copy screenshot to clipboard.");
+    const char *program;
+    if (!output_clipboard_available(app->session, &program)) {
+        char msg[160];
+        SDL_snprintf(msg, sizeof(msg), "Can't copy: %s is not installed (package %s).",
+                     program, app->session == SESSION_WAYLAND ? "wl-clipboard" : "xclip");
+        fprintf(stderr, "%s\n", msg);
+        notification_send("sShot Error", msg);
         return;
     }
 
-    printf("Image copied to clipboard successfully\n");
-    notification_send("sShot", "Screenshot copied to clipboard successfully!");
+    app_crop(app);
+
+    if (!output_encode_png(app->image.surface, &app->clipboard_png, &app->clipboard_png_size)) {
+        notification_send("sShot Error", "Failed to copy screenshot to clipboard.");
+        return;
+    }
     app->running = false;
+}
+
+void app_finish_clipboard(App *app)
+{
+    if (!app->clipboard_png)
+        return;
+
+    if (output_copy_png_to_clipboard(app->clipboard_png, app->clipboard_png_size, app->session)) {
+        printf("Image copied to clipboard successfully\n");
+        notification_send("sShot", "Screenshot copied to clipboard successfully!");
+    } else {
+        notification_send("sShot Error", "Failed to copy screenshot to clipboard.");
+    }
+
+    SDL_free(app->clipboard_png);
+    app->clipboard_png = NULL;
 }

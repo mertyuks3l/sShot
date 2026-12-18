@@ -13,6 +13,7 @@ int main(void)
         status = app_run(&app);
 
     app_quit(&app);
+    app_finish_clipboard(&app);
     notification_quit();
     return status;
 }
