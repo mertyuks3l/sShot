@@ -5,6 +5,7 @@
 
 #include "capture.h"
 
+#include <stdio.h>
 #include <string.h>
 
 #include <X11/Xlib.h>
@@ -13,15 +14,23 @@
 static XImage *grab_root_window(int *out_w, int *out_h)
 {
     Display *display = XOpenDisplay(NULL);
+    if (!display) {
+        fprintf(stderr, "Cannot open X display (is DISPLAY set?)\n");
+        return NULL;
+    }
     Window root = DefaultRootWindow(display);
 
     XWindowAttributes attrs;
-    XGetWindowAttributes(display, root, &attrs);
-    *out_w = attrs.width;
-    *out_h = attrs.height;
+    XImage *img = NULL;
+    if (XGetWindowAttributes(display, root, &attrs)) {
+        *out_w = attrs.width;
+        *out_h = attrs.height;
+        img = XGetImage(display, root, 0, 0, attrs.width, attrs.height,
+                        AllPlanes, ZPixmap);
+    }
+    if (!img)
+        fprintf(stderr, "XGetImage failed on the root window\n");
 
-    XImage *img = XGetImage(display, root, 0, 0, attrs.width, attrs.height,
-                            AllPlanes, ZPixmap);
     XCloseDisplay(display);
     return img;
 }
@@ -51,22 +60,24 @@ SDL_Surface *capture_x11(void)
     if (!ximage)
         return NULL;
 
+    SDL_Surface *surface = NULL;
     SDL_PixelFormat fmt;
     if (!ximage_format(ximage, &fmt)) {
-        SDL_Log("capture_x11: unsupported bpp %d", ximage->bits_per_pixel);
-        return NULL;
+        fprintf(stderr, "capture_x11: unsupported bpp %d\n", ximage->bits_per_pixel);
+        goto out;
     }
 
-    SDL_Surface *surface = SDL_CreateSurface(width, height, fmt);
+    surface = SDL_CreateSurface(width, height, fmt);
     if (!surface) {
-        SDL_Log("SDL_CreateSurface failed: %s", SDL_GetError());
-        return NULL;
+        fprintf(stderr, "SDL_CreateSurface failed: %s\n", SDL_GetError());
+        goto out;
     }
 
     if (!SDL_LockSurface(surface)) {
-        SDL_Log("SDL_LockSurface failed: %s", SDL_GetError());
+        fprintf(stderr, "SDL_LockSurface failed: %s\n", SDL_GetError());
         SDL_DestroySurface(surface);
-        return NULL;
+        surface = NULL;
+        goto out;
     }
 
     const int row_bytes = (ximage->bits_per_pixel / 8) * width;
@@ -75,7 +86,9 @@ SDL_Surface *capture_x11(void)
         Uint8 *dst = (Uint8 *)surface->pixels + (size_t)y * surface->pitch;
         memcpy(dst, src, row_bytes);
     }
-
     SDL_UnlockSurface(surface);
+
+out:
+    XDestroyImage(ximage); /* the pixels were copied, the XImage was leaked before */
     return surface;
 }
