@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 
+#include "assets.h"
 #include "config.h"
 #include "notify.h"
 #include "output.h"
@@ -33,13 +34,15 @@ static bool create_window(App *app)
 static void create_buttons(App *app)
 {
     static const char *icons[BUTTON_COUNT] = {
-        [BUTTON_SAVE] = ASSET_DIR "save_icon.svg",
-        [BUTTON_COPY] = ASSET_DIR "copy_icon.svg",
-        [BUTTON_FULLSCREEN] = ASSET_DIR "fullscreen_icon.svg",
+        [BUTTON_SAVE] = "save_icon.svg",
+        [BUTTON_COPY] = "copy_icon.svg",
+        [BUTTON_FULLSCREEN] = "fullscreen_icon.svg",
     };
 
+    char path[1100];
     for (int i = 0; i < BUTTON_COUNT; i++)
-        button_init(&app->buttons[i], app->renderer, (ButtonType)i, icons[i], BUTTON_SIZE);
+        button_init(&app->buttons[i], app->renderer, (ButtonType)i,
+                    asset_path(path, sizeof(path), icons[i]), BUTTON_SIZE);
 }
 
 /* The fullscreen button sits in the top right corner. */
