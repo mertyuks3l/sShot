@@ -1,12 +1,18 @@
+/*
+ * Undo stack: each entry is a full copy of the image before an edit.
+ */
+
 #ifndef UNDO_H
 #define UNDO_H
 
-#include "app.h"
+#include "image.h"
 
-void push_undo_state(SDL_Renderer* renderer, SDL_Surface *original_surface, SDL_Texture *image_tex, SDL_FRect image_rect, float image_tex_width, float image_tex_height);
-void undo(SDL_Renderer* renderer, SDL_Surface **original_surface, SDL_Texture **image_tex, SDL_FRect *image_rect, float *image_tex_width, float *image_tex_height);
-void free_undo_stack();
+/* Save a copy of the current image. */
+void undo_push(const Image *image);
 
+/* Restore the last saved image. Returns false if there was nothing to undo. */
+bool undo_pop(Image *image, SDL_Renderer *renderer);
 
+void undo_clear(void);
 
-#endif // UNDO_H
+#endif /* UNDO_H */

@@ -1,42 +1,54 @@
 /*
-The header file for all the global variables and functions
-*/
+ * Application state and the actions the UI can trigger.
+ */
 
 #ifndef APP_H
 #define APP_H
 
-#include <stdio.h>
-#include <stdlib.h>
-
 #include <SDL3/SDL.h>
-#include <SDL3_image/SDL_image.h>
 
-#include <libnotify/notify.h>
+#include "buttons.h"
+#include "capture/capture.h"
+#include "image.h"
+#include "selection.h"
 
-// helper macro to set draw color using SDL_Color struct
-#define SDL_SetRenderDrawColorStruct(renderer, color) SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
-#define compare_frects(a, b) \
-    (((a).x == (b).x) && ((a).y == (b).y) && ((a).w == (b).w) && ((a).h == (b).h))
-
-// Program succes enum 
+/* Exit status of the program */
 enum {
     APP_SUCCESS = 0,
-    APP_FAILURE = 1, // General failure, can be used for any error
+    APP_FAILURE = 1,
     APP_ERROR_INIT = 2,
     APP_ERROR_ASSET_LOAD = 3,
     APP_ERROR_RENDER = 4,
-    // TODO: Add more specific error codes later (e.g., APP_ERROR_WINDOW_INIT, APP_ERROR_ASSET_LOAD, etc.)
 };
 
+typedef struct {
+    SDL_Window *window;
+    SDL_Renderer *renderer;
+    int width, height;
+    bool running;
 
-enum Session{
-    WAYLAND,
-    X11,
-};
+    SessionType session;
+    Image image;
+    Selection selection;
+    Button buttons[BUTTON_COUNT];
+} App;
 
-// Function prototypes
-int app_init(void);
-int app_run(void);
-void app_quit(void);
+int app_init(App *app);
+int app_run(App *app);
+void app_quit(App *app);
 
-#endif // APP_H
+/* Actions */
+void app_crop(App *app);
+void app_undo(App *app);
+void app_select_all(App *app);
+void app_save(App *app);
+void app_copy(App *app);
+void app_on_resize(App *app, int width, int height);
+
+/* input.c */
+void app_handle_event(App *app, const SDL_Event *event);
+
+/* render.c */
+void app_render(App *app);
+
+#endif /* APP_H */
