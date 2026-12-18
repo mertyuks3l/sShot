@@ -1,34 +1,32 @@
-#pragma once
+/*
+ * Icon buttons drawn over the screenshot.
+ */
+
 #ifndef BUTTONS_H
 #define BUTTONS_H
 
-#include "SDL3/SDL.h"
-#include "SDL3_image/SDL_image.h"
+#include <SDL3/SDL.h>
 
-typedef enum ButtonType {
-    SAVE,
-    COPY,
-    FULLSCREEN,
-    BUTTON_TYPE_COUNT // This can be used to keep track of the number of button types
+typedef enum {
+    BUTTON_SAVE,
+    BUTTON_COPY,
+    BUTTON_FULLSCREEN,
+    BUTTON_COUNT
 } ButtonType;
 
 typedef struct {
     ButtonType type;
     SDL_FRect rect;
     SDL_Texture *texture;
-    bool is_hovered;
-    void (*on_click)(ButtonType type); // Function pointer for click action
-    
+    bool hovered;
 } Button;
 
+SDL_Texture *load_svg(SDL_Renderer *renderer, const char *file, int width, int height);
 
-// Function prototypes
-Button* create_button(SDL_Renderer* renderer, ButtonType type, const char* svg_path, int x, int y, int size);
-SDL_Texture* LoadSVG(SDL_Renderer* renderer, const char* file, int width, int height);
-void render_button(SDL_Renderer* renderer, Button* button, SDL_Color color);
-bool is_button_hovered(Button* button, int mouse_x, int mouse_y);
-void handle_button_hover(Button* buttons[], int button_count, int mouse_x, int mouse_y);
-void destroy_button(Button* button);
-void bind_button_to_function(Button* button, void (*on_click)(ButtonType type));
+void button_init(Button *button, SDL_Renderer *renderer, ButtonType type,
+                 const char *svg_path, float size);
+void button_destroy(Button *button);
+void button_render(SDL_Renderer *renderer, const Button *button, SDL_Color hover_color);
+bool button_contains(const Button *button, float x, float y);
 
-#endif // BUTTONS_H
+#endif /* BUTTONS_H */
