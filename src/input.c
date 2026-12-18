@@ -10,8 +10,25 @@ static void handle_key(App *app, const SDL_KeyboardEvent *key)
 
     switch (key->key) {
     case SDLK_ESCAPE:
+        if (app->annotation.active)
+            annotate_cancel(&app->annotation); /* drop the shape being drawn */
+        else
+            app->running = false;
+        break;
     case SDLK_Q:
         app->running = false;
+        break;
+    case SDLK_V:
+        app_set_tool(app, TOOL_SELECT);
+        break;
+    case SDLK_R:
+        app_set_tool(app, TOOL_RECT);
+        break;
+    case SDLK_A:
+        app_set_tool(app, TOOL_ARROW);
+        break;
+    case SDLK_P:
+        app_set_tool(app, TOOL_PIXELATE);
         break;
     case SDLK_Z:
         if (ctrl)
@@ -50,7 +67,10 @@ static void handle_left_down(App *app, float x, float y)
             return;
         }
     }
-    selection_begin(&app->selection, x, y);
+    if (app->annotation.tool != TOOL_SELECT)
+        annotate_begin(&app->annotation, x, y);
+    else
+        selection_begin(&app->selection, x, y);
 }
 
 void app_handle_event(App *app, const SDL_Event *event)
@@ -70,12 +90,19 @@ void app_handle_event(App *app, const SDL_Event *event)
         break;
 
     case SDL_EVENT_MOUSE_MOTION:
-        selection_update(&app->selection, event->motion.x, event->motion.y);
+        if (app->annotation.active)
+            annotate_update(&app->annotation, event->motion.x, event->motion.y);
+        else
+            selection_update(&app->selection, event->motion.x, event->motion.y);
         break;
 
     case SDL_EVENT_MOUSE_BUTTON_UP:
-        if (event->button.button == SDL_BUTTON_LEFT)
-            selection_end(&app->selection);
+        if (event->button.button == SDL_BUTTON_LEFT) {
+            if (app->annotation.active)
+                annotate_finish(&app->annotation, &app->image, app->renderer);
+            else
+                selection_end(&app->selection);
+        }
         else if (event->button.button == SDL_BUTTON_RIGHT)
             app_crop(app);
         break;

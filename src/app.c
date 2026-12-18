@@ -134,8 +134,24 @@ void app_select_all(App *app)
 
 void app_undo(App *app)
 {
-    undo_pop(&app->image, app->renderer);
-    app->selection.rect = app->image.rect;
+    Image *img = &app->image;
+    const SDL_FRect rect = img->rect;
+    const int w = img->surface->w, h = img->surface->h;
+
+    if (!undo_pop(img, app->renderer))
+        return;
+
+    /* Undoing a drawing keeps the current zoom; undoing a crop restores it */
+    if (img->surface->w == w && img->surface->h == h)
+        img->rect = rect;
+    else
+        app->selection.rect = img->rect;
+}
+
+void app_set_tool(App *app, Tool tool)
+{
+    annotate_cancel(&app->annotation);
+    app->annotation.tool = tool;
 }
 
 /* Zoom the image and keep the selection on the same part of it. */

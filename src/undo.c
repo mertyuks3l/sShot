@@ -41,6 +41,16 @@ bool undo_pop(Image *image, SDL_Renderer *renderer)
     return true;
 }
 
+void undo_drop(void)
+{
+    UndoNode *top = undo_stack;
+    if (!top)
+        return;
+    undo_stack = top->next;
+    SDL_DestroySurface(top->surface);
+    free(top);
+}
+
 void undo_clear(void)
 {
     while (undo_stack) {

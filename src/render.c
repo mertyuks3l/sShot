@@ -42,6 +42,28 @@ static void place_action_buttons(App *app)
     }
 }
 
+/* While a drawing tool is on, a line at the top says which and lists the keys. */
+static void render_tool_hint(App *app)
+{
+    if (app->annotation.tool == TOOL_SELECT)
+        return;
+
+    char text[160];
+    SDL_snprintf(text, sizeof(text),
+                 "%s tool: drag to draw.  R rectangle  A arrow  P pixelate  V select  Ctrl+Z undo",
+                 tool_name(app->annotation.tool));
+
+    const float pad = 6;
+    const float w = (float)SDL_strlen(text) * SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE + 2 * pad;
+    const float h = SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE + 2 * pad;
+    const SDL_FRect box = { (app->width - w) / 2, 10, w, h };
+
+    set_draw_color(app->renderer, COLOR_HINT_BG);
+    SDL_RenderFillRect(app->renderer, &box);
+    set_draw_color(app->renderer, COLOR_HINT_TEXT);
+    SDL_RenderDebugText(app->renderer, box.x + pad, box.y + pad, text);
+}
+
 static void update_hover(App *app)
 {
     float mx, my;
@@ -68,9 +90,13 @@ void app_render(App *app)
         SDL_RenderRect(r, &sel->rect);
     }
 
+    annotate_preview(&app->annotation, r);
+
     place_action_buttons(app);
     for (int i = 0; i < BUTTON_COUNT; i++)
         button_render(r, &app->buttons[i], COLOR_BUTTON_HOVER);
+
+    render_tool_hint(app);
 
     SDL_RenderPresent(r);
 }

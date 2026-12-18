@@ -7,6 +7,7 @@
 
 #include <SDL3/SDL.h>
 
+#include "annotate.h"
 #include "buttons.h"
 #include "capture/capture.h"
 #include "image.h"
@@ -32,6 +33,7 @@ typedef struct {
     const char *output_path; /* -o: save here without asking */
     Image image;
     Selection selection;
+    Annotation annotation;
     Button buttons[BUTTON_COUNT];
 
     /* PNG to put on the clipboard once the window has closed */
@@ -54,6 +56,7 @@ void app_select_all(App *app);
 void app_save(App *app);
 void app_copy(App *app);
 void app_on_resize(App *app, int width, int height);
+void app_set_tool(App *app, Tool tool);
 
 /* input.c */
 void app_handle_event(App *app, const SDL_Event *event);
