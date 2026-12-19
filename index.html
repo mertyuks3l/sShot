@@ -37,7 +37,8 @@ ul{margin:0 0 14px;padding-left:2ch}
 li{margin:0 0 4px}
 li::marker{content:"- ";color:var(--dim)}
 .k{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 2ch;margin:8px 0 12px}
-.k span:nth-child(odd){color:#fff}
+.k span{overflow-wrap:anywhere}
+.k span:nth-child(odd){color:#fff;overflow-wrap:normal}
 .dim{color:var(--dim)}
 pre{margin:6px 0 14px;padding:10px 14px;background:var(--box);border-left:2px solid var(--line);overflow-x:auto;font:inherit;font-size:15px}
 pre .p{color:var(--dim);user-select:none}
