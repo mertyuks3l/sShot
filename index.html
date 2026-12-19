@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sshot - minimalist screenshot tool for Linux</title>
 <meta name="claude:search" content="A project website for a minimalist Linux screenshot tool, written as a Unix man page. Monospace text on a dark night background with lavender headings, a looping demo video, keybindings, install and build steps, and a pager status bar at the bottom.">
-<meta name="description" content="sShot is a minimalist screenshot tool for Linux written in C with SDL3. Works on Wayland and X11. Select an area, save it as PNG or copy it to the clipboard.">
+<meta name="description" content="sShot is a minimalist screenshot tool for Linux written in C with SDL3. Works on Wayland and X11. Select an area, mark it up with rectangles, arrows and pixelation, save it as PNG or JPEG, or copy it to the clipboard.">
 <meta property="og:title" content="sshot - minimalist screenshot tool for Linux">
-<meta property="og:description" content="Written in C with SDL3. Works on Wayland and X11. Select an area, save it as PNG or copy it to the clipboard.">
+<meta property="og:description" content="Written in C with SDL3. Works on Wayland and X11. Select an area, mark it up, save it as PNG or JPEG, or copy it to the clipboard.">
 <meta property="og:image" content="https://sshot.mert-yuksel.com/poster.jpg">
 <meta property="og:url" content="https://sshot.mert-yuksel.com/">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -66,22 +66,23 @@ figcaption{color:var(--dim);font-size:14px;margin-top:6px}
 </div>
 
 <h2>SYNOPSIS</h2>
-<div class="i"><p><span class="c">sshot</span></p>
-<nav class="dim" aria-label="Sections">[<a href="#description">description</a>] [<a href="#preview">preview</a>] [<a href="#keybindings">keys</a>] [<a href="#install">install</a>] [<a href="#build">build</a>] [<a href="#notes">notes</a>]</nav>
+<div class="i"><p><span class="c">sshot</span> [<b>-d</b> <i>seconds</i>] [<b>-o</b> <i>file</i>] [<b>-s</b>] [<b>-c</b>] [<b>-h</b>] [<b>-V</b>]</p>
+<nav class="dim" aria-label="Sections">[<a href="#description">description</a>] [<a href="#preview">preview</a>] [<a href="#options">options</a>] [<a href="#keybindings">keys</a>] [<a href="#install">install</a>] [<a href="#build">build</a>] [<a href="#notes">notes</a>]</nav>
 </div>
 
 <h2 id="description">DESCRIPTION</h2>
 <div class="i">
-<p>sShot is a minimalist screenshot tool written in C using the SDL3 library. It works on both Wayland and X11. It lets you take screenshots of the entire screen or a selected area, save them in PNG format, and copy them to the clipboard. It's designed to be simple, minimal and easy to use.</p>
+<p>sShot is a minimalist screenshot tool written in C using the SDL3 library. It works on both Wayland and X11. It lets you take screenshots of the entire screen or a selected area, mark them up with rectangles, arrows and pixelated areas, save them as PNG or JPEG, and copy them to the clipboard. It's designed to be simple, minimal and easy to use.</p>
 <ul>
 <li>Take screenshots of the entire screen or a selected area</li>
-<li>Save screenshots in PNG format</li>
-<li>Save screenshots to a directory you choose</li>
+<li>Draw rectangles and arrows, and pixelate areas to hide passwords or names</li>
+<li>Save screenshots as PNG or JPEG (the save dialog opens in your Pictures folder)</li>
 <li>Copy screenshots to the clipboard</li>
-<li>Zoom in and out, and undo a crop</li>
+<li>Command-line options for a delay, a fixed output file, and saving or copying without the editor</li>
 </ul>
 <a class="dl" href="https://github.com/mertyuks3l/sShot/releases/download/v1.1.0/sShot-x86_64_v1.1.0.AppImage">Download v1.1.0 AppImage</a>
 <span class="dim">&nbsp;5 MB, x86_64 · <a href="https://github.com/mertyuks3l/sShot/releases">all releases</a></span>
+<p class="dim">The drawing tools, JPEG saving and command-line options are newer than v1.1.0. Until the next release, <a href="#build">build from source</a> to get them.</p>
 </div>
 
 <h2 id="preview">PREVIEW</h2>
@@ -92,15 +93,32 @@ figcaption{color:var(--dim);font-size:14px;margin-top:6px}
 </figure>
 </div>
 
+<h2 id="options">OPTIONS</h2>
+<div class="i">
+<div class="k">
+<span>-d, --delay <i>seconds</i></span><span>wait before taking the screenshot</span>
+<span>-o, --output <i>file</i></span><span>save to <i>file</i> (.png or .jpg) instead of asking where</span>
+<span>-s, --save</span><span>skip the editor and save the whole screen to <i>file</i>, or to ~/Pictures/screenshot_&lt;time&gt;.png</span>
+<span>-c, --clipboard</span><span>skip the editor and copy the whole screen to the clipboard</span>
+<span>-h, --help</span><span>show the help</span>
+<span>-V, --version</span><span>show the version</span>
+</div>
+<p>For example, <b>sshot -d 5</b> opens the editor after 5 seconds, <b>sshot -s -o shot.jpg</b> saves the whole screen as a JPEG, and <b>sshot -c</b> copies it to the clipboard. These work well bound to a keyboard shortcut in your desktop or window manager.</p>
+</div>
+
 <h2 id="keybindings">KEYBINDINGS</h2>
 <div class="i k">
-<span>Left click</span><span>start selecting an area to crop</span>
+<span>Left click</span><span>start selecting an area to crop (or draw, with a drawing tool)</span>
 <span>Right click</span><span>crop the selected area</span>
 <span>Ctrl+S</span><span>save screenshot</span>
 <span>Ctrl+C</span><span>copy screenshot to clipboard</span>
 <span>Ctrl+Z</span><span>undo last action</span>
+<span>R</span><span>rectangle tool</span>
+<span>A</span><span>arrow tool</span>
+<span>P</span><span>pixelate tool, to hide part of the screenshot</span>
+<span>V</span><span>back to the selection tool</span>
 <span>Mouse wheel</span><span>zoom in and out</span>
-<span>Esc, Q</span><span>exit</span>
+<span>Esc, Q</span><span>exit (Esc while drawing drops the shape)</span>
 </div>
 
 <h2 id="install">INSTALLATION</h2>
@@ -119,16 +137,16 @@ figcaption{color:var(--dim);font-size:14px;margin-top:6px}
 <div class="i">
 <h3>1. Install the dependencies</h3>
 <pre><code><span class="p"># </span>Debian/Ubuntu
-<span class="p">$ </span>sudo apt-get install libsdl3-dev libsdl3-image-dev libnotify-dev wl-clipboard xclip
+<span class="p">$ </span>sudo apt-get install build-essential pkg-config libsdl3-dev libsdl3-image-dev libnotify-dev libglib2.0-dev libx11-dev wl-clipboard xclip
 <span class="p"># </span>Arch Linux
-<span class="p">$ </span>sudo pacman -S sdl3 sdl3_image libnotify wl-clipboard xclip</code></pre>
+<span class="p">$ </span>sudo pacman -S base-devel sdl3 sdl3_image libnotify glib2 libx11 wl-clipboard xclip</code></pre>
 <p class="dim">On Debian/Ubuntu you may need the experimental repository for SDL3, or build SDL3 from source with the <a href="https://github.com/libsdl-org/SDL/blob/main/INSTALL.md">SDL3 installation guide</a>.</p>
 <h3>2. Clone, build and install</h3>
 <pre><code><span class="p">$ </span>git clone https://github.com/mertyuks3l/sShot.git
 <span class="p">$ </span>cd sShot
-<span class="p">$ </span>make build
+<span class="p">$ </span>make
 <span class="p">$ </span>sudo make install</code></pre>
-<p>Then run <b>sshot</b> from a terminal or your application menu.</p>
+<p>Then run <b>sshot</b> from a terminal or your application menu. <b>make run</b> builds and starts it without installing.</p>
 <h3>Uninstall</h3>
 <pre><code><span class="p">$ </span>cd sShot
 <span class="p">$ </span>sudo make uninstall</code></pre>
